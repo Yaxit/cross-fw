@@ -1,0 +1,104 @@
+menu "Hotword: cross_fx (LED animation)"
+
+    config CROSS_FX_TASK_PRIORITY
+        int "cross_fx task priority"
+        default 10
+        range 1 24
+        help
+            Must be lower than LED_TASK_PRIORITY: cross_fx only computes colors
+            and submits frames, it must never be able to starve led_display's
+            own refresh task.
+
+    config CROSS_FX_TASK_STACK_SIZE
+        int "cross_fx task stack size (bytes)"
+        default 4096
+
+    config CROSS_FX_FPS
+        int "Animation frame rate (Hz)"
+        default 40
+        range 5 120
+        help
+            Update rate of the animation task. The detection pulse wants to look
+            snappy; the base state would be fine even at 15-20 FPS.
+
+    config CROSS_FX_BASE_BRIGHTNESS
+        int "Base-state global brightness (0-255)"
+        default 140
+        range 0 255
+
+    config CROSS_FX_PULSE_BRIGHTNESS
+        int "Detection-pulse global brightness (0-255)"
+        default 255
+        range 0 255
+
+    config CROSS_FX_PULSE_DURATION_MS
+        int "Detection pulse duration (ms)"
+        default 2500
+        range 200 20000
+        help
+            How long the violent red pulse lasts after a detection before
+            reverting to the base state. A detection that arrives while already
+            pulsing extends the pulse rather than restarting/stacking it.
+
+    config CROSS_FX_RATE_TAU_HOURS
+        int "Detection-rate decay time constant (hours)"
+        default 24
+        range 1 168
+        help
+            Time constant of the exponential decay used to turn discrete
+            detection events into a continuous "recent detection rate". Not a
+            literal rolling window -- just how fast old detections are
+            forgotten. Needs empirical tuning once real usage data exists.
+
+    config CROSS_FX_RATE_LOW_THRESHOLD
+        int "Base-state rate: calm/transition threshold (milli-units)"
+        default 1000
+        help
+            Below this, the base state is pure calm blue breathing. In
+            arbitrary "rate" units (milli-units, i.e. 1000 = one full
+            detection-equivalent currently retained by the decay model, see
+            CROSS_FX_RATE_TAU_HOURS) -- these thresholds are starting guesses
+            and will need tuning once the cross is actually used.
+
+    config CROSS_FX_RATE_HIGH_THRESHOLD
+        int "Base-state rate: transition/hellfire threshold (milli-units)"
+        default 5000
+        help
+            Above this, the base state is full "flames of hell". Between the
+            low and high thresholds the two looks are blended continuously.
+
+    choice CROSS_FX_LOG_LEVEL_CHOICE
+        prompt "cross_fx log level"
+        default CROSS_FX_LOG_DEFAULT
+        help
+            Set the compiled log level, or inherit the global default.
+            With ESP-IDF's default runtime filtering, a higher local level
+            alone will not display logs above the global default.
+
+        config CROSS_FX_LOG_DEFAULT
+            bool "Global default"
+        config CROSS_FX_LOG_NONE
+            bool "None"
+        config CROSS_FX_LOG_ERROR
+            bool "Error"
+        config CROSS_FX_LOG_WARN
+            bool "Warning"
+        config CROSS_FX_LOG_INFO
+            bool "Info"
+        config CROSS_FX_LOG_DEBUG
+            bool "Debug"
+        config CROSS_FX_LOG_VERBOSE
+            bool "Verbose"
+    endchoice
+
+    config CROSS_FX_LOG_LEVEL
+        int
+        default LOG_DEFAULT_LEVEL if CROSS_FX_LOG_DEFAULT
+        default 0 if CROSS_FX_LOG_NONE
+        default 1 if CROSS_FX_LOG_ERROR
+        default 2 if CROSS_FX_LOG_WARN
+        default 3 if CROSS_FX_LOG_INFO
+        default 4 if CROSS_FX_LOG_DEBUG
+        default 5 if CROSS_FX_LOG_VERBOSE
+
+endmenu

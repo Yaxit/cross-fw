@@ -1,0 +1,56 @@
+menu "Hotword Detector Configuration"
+
+    orsource "$IDF_PATH/examples/common_components/env_caps/$IDF_TARGET/Kconfig.env_caps"
+
+    config HOTWORD_STATUS_LED_GPIO
+        int "Status LED GPIO"
+        range ENV_GPIO_RANGE_MIN ENV_GPIO_OUT_RANGE_MAX
+        default 48
+
+    config HOTWORD_I2S_BCLK_GPIO
+        int "I2S BCLK GPIO"
+        range ENV_GPIO_RANGE_MIN ENV_GPIO_OUT_RANGE_MAX
+        default 4
+
+    config HOTWORD_I2S_WS_GPIO
+        int "I2S WS GPIO"
+        range ENV_GPIO_RANGE_MIN ENV_GPIO_OUT_RANGE_MAX
+        default 5
+
+    config HOTWORD_I2S_SD_GPIO
+        int "I2S SD GPIO"
+        range ENV_GPIO_RANGE_MIN ENV_GPIO_OUT_RANGE_MAX
+        default 6
+
+    config HOTWORD_MIC_LR_GPIO
+        int "Microphone LR select GPIO"
+        range ENV_GPIO_RANGE_MIN ENV_GPIO_OUT_RANGE_MAX
+        default 7
+        help
+            Drives the INMP441 LR select pin low for the left channel.
+
+    config HOTWORD_I2S_DMA_DESC_NUM
+        int "I2S DMA descriptor count"
+        range 4 32
+        default 8
+
+    config HOTWORD_DETECTION_THRESHOLD_MILLI
+        int "Detection threshold in milli-units"
+        range 1 999
+        default 500
+        help
+            Interpreted as threshold / 1000. For a binary logit model, 0 means trigger on logits above zero.
+
+    config HOTWORD_READ_TIMEOUT_MS
+        int "I2S block read timeout (ms)"
+        range 1 1000
+        default 50
+
+    config HOTWORD_MFCC_SELF_TEST
+        bool "Run MFCC self-test on boot"
+        default n
+        help
+            Replaces the normal live audio loop with a fixture-driven MFCC parity
+            test that runs once at boot and logs comparison metrics.
+
+endmenu

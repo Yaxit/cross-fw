@@ -1,0 +1,38 @@
+menu "Hotword: FastLED"
+
+    choice FASTLED_PORT_LOG_LEVEL_CHOICE
+        prompt "FastLED log level"
+        default FASTLED_PORT_LOG_DEFAULT
+        help
+            Set the compiled log level, or inherit the global default.
+            With ESP-IDF's default runtime filtering, a higher local level
+            alone will not display logs above the global default.
+            Debug logging can affect LED timing.
+
+        config FASTLED_PORT_LOG_DEFAULT
+            bool "Global default"
+        config FASTLED_PORT_LOG_NONE
+            bool "None"
+        config FASTLED_PORT_LOG_ERROR
+            bool "Error"
+        config FASTLED_PORT_LOG_WARN
+            bool "Warning"
+        config FASTLED_PORT_LOG_INFO
+            bool "Info"
+        config FASTLED_PORT_LOG_DEBUG
+            bool "Debug"
+        config FASTLED_PORT_LOG_VERBOSE
+            bool "Verbose"
+    endchoice
+
+    config FASTLED_PORT_LOG_LEVEL
+        int
+        default LOG_DEFAULT_LEVEL if FASTLED_PORT_LOG_DEFAULT
+        default 0 if FASTLED_PORT_LOG_NONE
+        default 1 if FASTLED_PORT_LOG_ERROR
+        default 2 if FASTLED_PORT_LOG_WARN
+        default 3 if FASTLED_PORT_LOG_INFO
+        default 4 if FASTLED_PORT_LOG_DEBUG
+        default 5 if FASTLED_PORT_LOG_VERBOSE
+
+endmenu

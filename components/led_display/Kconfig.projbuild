@@ -1,0 +1,80 @@
+menu "Hotword: LED display"
+
+    config LED_DISPLAY_GPIO
+        int "LED strip data GPIO"
+        default 9
+        help
+            GPIO pin of the addressable LED strip data line.
+            Avoid pins 4, 5, 6, 7 (I2S mic), 48 (status LED), and strapping pins.
+            For ESP32-S3, good choices: 1, 2, 3, 8, 9, 10, 11, etc.
+
+    config LED_DISPLAY_COUNT
+        int "Number of LEDs in strip"
+        default 27
+        range 1 1000
+        help
+            Total number of addressable LEDs. Default (27) matches the cross's single
+            serpentine strip (6 + 2 + 3 + 2 + 2 + 3 + 3 + 6, see cross_fx's geometry
+            table). Adjust if the physical strip changes.
+
+    choice LED_DISPLAY_LOG_LEVEL_CHOICE
+        prompt "LED display log level"
+        default LED_DISPLAY_LOG_DEFAULT
+        help
+            Set the compiled log level, or inherit the global default.
+            With ESP-IDF's default runtime filtering, a higher local level
+            alone will not display logs above the global default.
+
+        config LED_DISPLAY_LOG_DEFAULT
+            bool "Global default"
+        config LED_DISPLAY_LOG_NONE
+            bool "None"
+        config LED_DISPLAY_LOG_ERROR
+            bool "Error"
+        config LED_DISPLAY_LOG_WARN
+            bool "Warning"
+        config LED_DISPLAY_LOG_INFO
+            bool "Info"
+        config LED_DISPLAY_LOG_DEBUG
+            bool "Debug"
+        config LED_DISPLAY_LOG_VERBOSE
+            bool "Verbose"
+    endchoice
+
+    config LED_DISPLAY_LOG_LEVEL
+        int
+        default LOG_DEFAULT_LEVEL if LED_DISPLAY_LOG_DEFAULT
+        default 0 if LED_DISPLAY_LOG_NONE
+        default 1 if LED_DISPLAY_LOG_ERROR
+        default 2 if LED_DISPLAY_LOG_WARN
+        default 3 if LED_DISPLAY_LOG_INFO
+        default 4 if LED_DISPLAY_LOG_DEBUG
+        default 5 if LED_DISPLAY_LOG_VERBOSE
+
+    config LED_INITIAL_BRIGHTNESS
+        int "Initial brightness (0-255)"
+        default 50
+        range 0 255
+        help
+            Brightness used before first frame arrives.
+
+    config LED_TASK_PRIORITY
+        int "LED task priority"
+        default 19
+        range 1 24
+        help
+            Must be high enough to avoid starving LED refreshes during heavy tasks.
+            ESP-IDF tasks use 1-24 (higher = higher priority). Typical: 18-24.
+
+    config LED_TASK_STACK_SIZE
+        int "LED task stack size (bytes)"
+        default 4096
+
+    config LED_DISPLAY_USE_SPI
+        bool "Try to use SPI driver (clockless)"
+        default y
+        help
+            If enabled, attempt to use FastLED's SPI driver (more stable timing).
+            Falls back to default driver if unavailable.
+
+endmenu
